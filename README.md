@@ -1,8 +1,9 @@
 # A counterexample to Lee's conjecture on apex hypergraphs
 
 [![Verify the article package](https://github.com/king-tero/lee-apex-counterexample/actions/workflows/verify.yml/badge.svg)](https://github.com/king-tero/lee-apex-counterexample/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25505126.svg)](https://doi.org/10.5281/zenodo.25505126)
 
-**Bernardo Quintero** · [ORCID](https://orcid.org/0009-0001-4667-150X)
+**Bernardo Quintero** · [ORCID: 0009-0001-4667-150X](https://orcid.org/0009-0001-4667-150X) · **DOI:** [`10.5281/zenodo.25505126`](https://doi.org/10.5281/zenodo.25505126) · **certXiv:** [certxiv:2612.00159](https://certxiv.org/abs/certxiv:2612.00159)
 
 [Article](apex.pdf) · [LaTeX](apex.tex) · [Lean statements](validation/report/statements.txt) · [Claim map](validation/claims.json) · [Reproduction](validation/README.md)
 

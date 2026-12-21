@@ -5,15 +5,29 @@ title: "A counterexample to Lee's conjecture on apex hypergraphs"
 authors:
   - family-names: Quintero
     given-names: Bernardo
+    affiliation: "Independent Researcher"
     orcid: "https://orcid.org/0009-0001-4667-150X"
 repository-code: "https://github.com/king-tero/lee-apex-counterexample"
+url: "https://doi.org/10.5281/zenodo.25505126"
+doi: "10.5281/zenodo.25505126"
 license: Apache-2.0
+date-released: "2026-12-21"
 preferred-citation:
-  type: unpublished
+  type: article
   title: "A counterexample to Lee's conjecture on apex hypergraphs"
   authors:
     - family-names: Quintero
       given-names: Bernardo
+      affiliation: "Independent Researcher"
       orcid: "https://orcid.org/0009-0001-4667-150X"
-  url: "https://github.com/king-tero/lee-apex-counterexample"
+  doi: "10.5281/zenodo.25505126"
+  url: "https://doi.org/10.5281/zenodo.25505126"
   year: 2026
+  month: 12
+  identifiers:
+    - type: doi
+      value: "10.5281/zenodo.25505126"
+      description: "DataCite / Zenodo archival DOI"
+    - type: other
+      value: "certxiv:2612.00159"
+      description: "certXiv publication (https://certxiv.org/abs/certxiv:2612.00159)"
