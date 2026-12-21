@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the paper if you use these results, proofs or checks."
+type: software
+title: "A counterexample to Lee's conjecture on apex hypergraphs"
+authors:
+  - family-names: Quintero
+    given-names: Bernardo
+    orcid: "https://orcid.org/0009-0001-4667-150X"
+repository-code: "https://github.com/king-tero/lee-apex-counterexample"
+license: Apache-2.0
+preferred-citation:
+  type: unpublished
+  title: "A counterexample to Lee's conjecture on apex hypergraphs"
+  authors:
+    - family-names: Quintero
+      given-names: Bernardo
+      orcid: "https://orcid.org/0009-0001-4667-150X"
+  url: "https://github.com/king-tero/lee-apex-counterexample"
+  year: 2026

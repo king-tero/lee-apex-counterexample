@@ -1,0 +1,4 @@
+con-leche: stats: phases: parse 0.0s (index 0.0s), check 0.0s
+con-leche: stats: check pool: 0.022s wall, 64 workers, 567 records, busy 0.101s (7.1%); tail 0.010s after the last start, 10 busy then, 0.019s worker-time in it (2.9%)
+con-leche: stats: peak RSS 0.08 GiB
+con-leche: invalid: type mismatch in theorem Apex.row_card [at theorem Apex.row_card, fold position 566] (--verified) t=0.0s

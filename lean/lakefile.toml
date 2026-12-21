@@ -1,0 +1,17 @@
+name = "quintero_apex"
+version = "1.0.0"
+keywords = ["math", "combinatorics", "extremal-graph-theory", "zarankiewicz", "lean4"]
+defaultTargets = ["Apex"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "Apex"

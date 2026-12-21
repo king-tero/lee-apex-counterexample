@@ -1,0 +1,163 @@
+@[reducible] def Apex.Host : ℕ → Type :=
+fun (n : ℕ) => Finset (Finset (Fin n))
+def Apex.Uniform : {n : ℕ} → ℕ → Host n → Prop :=
+fun {n : ℕ} (r : ℕ) (G : Host n) => ∀ e ∈ G, e.card = r
+def Apex.triangle : Host 9 :=
+{{0, 1, 3, 4}, {0, 2, 5, 6}, {1, 2, 7, 8}}
+def Apex.Partite : Prop :=
+∃ (f : Fin 9 → Fin 4), ∀ e ∈ triangle, Finset.image f e = Finset.univ
+def Apex.Cone : {n : ℕ} → Host n → ℕ → Prop :=
+fun {n : ℕ} (G : Host n) (t : ℕ) =>
+  ∃ (f : Fin 9 ↪ Fin n) (a : Fin t ↪ Fin n),
+    (∀ (i : Fin 9) (j : Fin t), f i ≠ a j) ∧ ∀ e ∈ triangle, ∀ (j : Fin t), insert (a j) (Finset.image (⇑f) e) ∈ G
+def Apex.eligible : (n : ℕ) → ℕ → Finset (Host n) :=
+fun (n t : ℕ) => {G : Host n | Uniform 5 G ∧ ¬Cone G t}
+def Apex.extremal : ℕ → ℕ → ℕ :=
+fun (n t : ℕ) => (eligible n t).sup Finset.card
+def Apex.Hom : {n : ℕ} → Host n → (Fin 9 → Fin n) → Prop :=
+fun {n : ℕ} (G : Host n) (f : Fin 9 → Fin n) => ∀ e ∈ triangle, Finset.image f e ∈ G
+def Apex.homCount : {n : ℕ} → Host n → ℕ :=
+fun {n : ℕ} (G : Host n) => (Finset.filter (Hom G) Finset.univ).card
+def Apex.density : {n : ℕ} → Host n → ℝ :=
+fun {n : ℕ} (G : Host n) => 24 * ↑(Finset.card G) / ↑n ^ 4
+def Apex.triangleDensity : {n : ℕ} → Host n → ℝ :=
+fun {n : ℕ} (G : Host n) => ↑(homCount G) / ↑n ^ 9
+def Apex.ratios : Set ℝ :=
+{s : ℝ |
+  ∃ (n : ℕ) (G : Host n),
+    Uniform 4 G ∧ 0 < density G ∧ density G < 1 ∧ s = Real.log (triangleDensity G) / Real.log (density G)}
+def Apex.sidorenko : ℝ :=
+sSup ratios
+def Apex.Prediction : Prop :=
+∃ (T : ℕ),
+  ∀ (t : ℕ), T ≤ t → ∃ (c : ℝ), 0 < c ∧ ∀ᶠ (n : ℕ) in Filter.atTop, c * ↑n ^ (5 - 1 / sidorenko) ≤ ↑(extremal n t)
+Apex.single_gap : Uniform 4 single ∧ density single = 3 / 32 ∧ triangleDensity single = 3 / 4096
+Apex.sidorenko_exact : sidorenko = 7 / 2
+Apex.finite_bound {t : ℕ} (n : ℕ) (ht : 0 < t) :
+  120 * ↑(extremal n t) ≤ ↑(t - 1) ^ (1 / 3) * ↑n ^ (14 / 3) + 84 * ↑n ^ 4
+Apex.lower {n t : ℕ} (ht : 3376 ≤ t) (htn : t ≤ n) : ↑t ^ (1 / 3) * ↑n ^ (14 / 3) / 48000 ≤ ↑(extremal n t)
+Apex.exponent_gap : 5 - 1 / sidorenko - 14 / 3 = 1 / 21
+Apex.vanishing {t : ℕ} (ht : 0 < t) :
+  Filter.Tendsto (fun (n : ℕ) => ↑(extremal n t) / ↑n ^ (5 - 1 / sidorenko)) Filter.atTop (nhds 0)
+Apex.counterexample : Uniform 4 triangle ∧ Partite ∧ sidorenko = 7 / 2 ∧ ¬Prediction
+def Apex.ConeMap : {n t : ℕ} → Host n → (Fin 9 ⊕ Fin t → Fin n) → Prop :=
+fun {n t : ℕ} (G : Host n) (f : Fin 9 ⊕ Fin t → Fin n) =>
+  ∀ e ∈ triangle, ∀ (j : Fin t), insert (f (Sum.inr j)) (Finset.image (fun (i : Fin 9) => f (Sum.inl i)) e) ∈ G
+def Apex.homs : {n : ℕ} → Host n → ℕ → ℕ :=
+fun {n : ℕ} (G : Host n) (t : ℕ) => {f : Fin 9 ⊕ Fin t → Fin n | ConeMap G f}.card
+def Apex.injections : {n : ℕ} → Host n → ℕ → ℕ :=
+fun {n : ℕ} (G : Host n) (t : ℕ) => {f : Fin 9 ⊕ Fin t → Fin n | ConeMap G f ∧ Function.Injective f}.card
+@[reducible] def Apex.Pair : ℕ → Type :=
+fun (n : ℕ) => Fin n × Fin n
+def Apex.E : {n : ℕ} → Host n → Fin n → Fin n → Fin n → Pair n → Prop :=
+fun {n : ℕ} (G : Host n) (a x y : Fin n) (p : Pair n) => {a, x, y, p.1, p.2} ∈ G
+def Apex.Fresh : {n : ℕ} → Finset (Fin n) → Pair n → Prop :=
+fun {n : ℕ} (S : Finset (Fin n)) (p : Pair n) => p.1 ∉ S ∧ p.2 ∉ S
+def Apex.veto : {n : ℕ} → ℕ → Finset (Fin n) → Finset (Fin n) :=
+fun {n : ℕ} (j : ℕ) (S : Finset (Fin n)) => if j = 0 then ∅ else S
+def Apex.Fits : {n : ℕ} → Host n → ℕ → Fin n → Fin n → Fin n → Fin n → Pair n → Pair n → Pair n → Prop :=
+fun {n : ℕ} (G : Host n) (j : ℕ) (a x y z : Fin n) (p q r : Pair n) =>
+  (E G a x y p ∧ Fresh (veto j {z}) p) ∧
+    (E G a x z q ∧ Fresh (veto j {y, p.1, p.2}) q) ∧ E G a y z r ∧ Fresh (veto j {x, p.1, p.2, q.1, q.2}) r
+def Apex.apices : {n : ℕ} → Host n → ℕ → (Fin 9 → Fin n) → Finset (Fin n) :=
+fun {n : ℕ} (G : Host n) (j : ℕ) (f : Fin 9 → Fin n) =>
+  {a : Fin n | Fits G j a (f 0) (f 1) (f 2) (f 3, f 4) (f 5, f 6) (f 7, f 8)}
+Apex.mem_apices {n : ℕ} {G : Host n} (hu : Uniform 5 G) (j : ℕ) (f : Fin 9 → Fin n) (a : Fin n) :
+  a ∈ apices G j f ↔
+    (j ≠ 0 → Function.Injective f) ∧ (∀ (i : Fin 9), f i ≠ a) ∧ ∀ e ∈ triangle, insert a (Finset.image f e) ∈ G
+Apex.homs_eq {n t : ℕ} {G : Host n} (hu : Uniform 5 G) (_ht : 0 < t) :
+  homs G t = ∑ f : Fin 9 → Fin n, (apices G 0 f).card ^ t
+Apex.injections_eq {n t : ℕ} {G : Host n} (hu : Uniform 5 G) (ht : 0 < t) :
+  injections G t = ∑ f : Fin 9 → Fin n, (apices G 1 f).card.descFactorial t
+def Apex.cutoff : {n : ℕ} → Host n → ℕ → ℝ :=
+fun {n : ℕ} (G : Host n) (j : ℕ) => max (120 * ↑(Finset.card G) - 84 * ↑j * ↑n ^ 4) 0 ^ 3 / ↑n ^ 14
+Apex.cutoff_density {n : ℕ} (G : Host n) (hn : 0 < n) (j : ℕ) :
+  cutoff G j = ↑n * max (120 * ↑(Finset.card G) / ↑n ^ 5 - 84 * ↑j / ↑n) 0 ^ 3
+Apex.fractional {n : ℕ} {G : Host n} (hu : Uniform 5 G) (j : ℕ) {p : ℝ} (hp : 3 / 2 ≤ p) :
+  ↑n ^ 9 * cutoff G j ^ p ≤ ∑ f : Fin 9 → Fin n, ↑(apices G j f).card ^ p
+Apex.sidorenko_cone {n t : ℕ} {G : Host n} (hu : Uniform 5 G) (ht : 2 ≤ t) :
+  ↑n ^ (9 + t) * (120 * ↑(Finset.card G) / ↑n ^ 5) ^ (3 * t) ≤ ↑(homs G t)
+Apex.supersaturation {n t : ℕ} {G : Host n} (hu : Uniform 5 G) (ht : 2 ≤ t) :
+  ↑n ^ 9 * ∏ i ∈ Finset.range t, max (cutoff G 1 - ↑i) 0 ≤ ↑(injections G t)
+@[reducible] def Apex.Colouring : ℕ → Type → Type :=
+fun (n : ℕ) (K : Type) => Finset (Fin n) → K
+def Apex.row : Fin 3 → Finset (Fin 9) :=
+![{0, 1, 3, 4}, {0, 2, 5, 6}, {1, 2, 7, 8}]
+def Apex.colours : {n : ℕ} → {K : Type} → Colouring n K → (Fin 9 ↪ Fin n) → Fin n → Fin 3 → K :=
+fun {n : ℕ} {K : Type} (χ : Colouring n K) (f : Fin 9 ↪ Fin n) (a : Fin n) (i : Fin 3) =>
+  χ (insert a (Finset.image (⇑f) (row i)))
+def Apex.outside : {n : ℕ} → (Fin 9 ↪ Fin n) → Fin n → Prop :=
+fun {n : ℕ} (f : Fin 9 ↪ Fin n) (a : Fin n) => ∀ (i : Fin 9), f i ≠ a
+def Apex.copiesOf : {n : ℕ} → {K : Type} → Colouring n K → (Fin 9 ↪ Fin n) → (Fin 3 → K) → Finset (Fin n) :=
+fun {n : ℕ} {K : Type} (χ : Colouring n K) (f : Fin 9 ↪ Fin n) (c : Fin 3 → K) =>
+  {a : Fin n | outside f a ∧ colours χ f a = c}
+@[reducible] def Apex.Mark : ℕ → Type :=
+fun (n : ℕ) => (Fin 9 ↪ Fin n) × Fin n
+def Apex.bad : {n : ℕ} → {K : Type} → Colouring n K → Mark n → Prop :=
+fun {n : ℕ} {K : Type} (χ : Colouring n K) (p : Mark n) =>
+  outside p.1 p.2 ∧ 3375 < (copiesOf χ p.1 (colours χ p.1 p.2)).card
+def Apex.badMarks : {n : ℕ} → {K : Type} → Colouring n K → Finset (Mark n) :=
+fun {n : ℕ} {K : Type} (χ : Colouring n K) => Finset.filter (bad χ) Finset.univ
+def Apex.markEdge : {n : ℕ} → Mark n → Finset (Fin n) :=
+fun {n : ℕ} (p : Mark n) => insert p.2 (Finset.image (⇑p.1) (row 0))
+def Apex.clean : {n : ℕ} → {K : Type} → Colouring n K → Host n :=
+fun {n : ℕ} {K : Type} (χ : Colouring n K) => Finset.powersetCard 5 Finset.univ \ Finset.image markEdge (badMarks χ)
+def Apex.tensor : {n : ℕ} →
+  {K H : Type} →
+    [inst : Field K] →
+      [inst_1 : AddCommGroup H] →
+        [inst_2 : Module K H] → [Fintype H] → (Fin n → Module.Dual K H) → (H → K) → Colouring n K :=
+fun {n : ℕ} {K H : Type} [Field K] [AddCommGroup H] [Module K H] [Fintype H] (v : Fin n → Module.Dual K H) (c : H → K)
+    (e : Finset (Fin n)) =>
+  ∑ g : H, c g * ∏ x ∈ e, (v x) g
+def Apex.restrictRows : {K H : Type} →
+  [inst : Field K] →
+    [inst_1 : AddCommGroup H] →
+      [inst_2 : Module K H] → [Fintype H] → (Fin 9 → Module.Dual K H) → (H → K) →ₗ[K] Fin 3 → H :=
+fun {K H : Type} [Field K] [AddCommGroup H] [Module K H] [Fintype H] (v : Fin 9 → Module.Dual K H) =>
+  { toFun := fun (c : H → K) (i : Fin 3) => ∑ g : H, (c g * ∏ j ∈ row i, (v j) g) • g, map_add' := ⋯, map_smul' := ⋯ }
+@[reducible] def Thresholds.Clean.Point.{u_1} : Type u_1 → ℕ → ℕ → Type u_1 :=
+fun (K : Type u_1) (L B : ℕ) => (Fin L → K) × (Fin B → K)
+@[reducible] def Thresholds.Clean.Poly.{u_2} : (K : Type u_2) → [Field K] → ℕ → ℕ → Type (max u_2 0) :=
+fun (K : Type u_2) [Field K] (L B : ℕ) => MvPolynomial (Fin L ⊕ Fin B) K
+def Thresholds.Clean.polyEval.{u_2} : (K : Type u_2) →
+  [inst : Field K] → (L B : ℕ) → Thresholds.Clean.Poly K L B →ₐ[K] Thresholds.Clean.Point K L B → K :=
+fun (K : Type u_2) [Field K] (L B : ℕ) =>
+  AlgHom.pi fun (x : Thresholds.Clean.Point K L B) => MvPolynomial.aeval (Sum.elim x.1 x.2)
+def Thresholds.Clean.polyT.{u_2} : (K : Type u_2) →
+  [inst : Field K] → (L B : ℕ) → ℕ → Submodule K (Thresholds.Clean.Poly K L B) :=
+fun (K : Type u_2) [Field K] (L B d : ℕ) => MvPolynomial.restrictTotalDegree (Fin L ⊕ Fin B) K d
+def Thresholds.Colour.evaluation.{u_4} : {L B : ℕ} →
+  (K : Type u_4) →
+    [inst : Field K] →
+      (U : Submodule K (Thresholds.Clean.Poly K L B)) → Thresholds.Clean.Point K L B → Module.Dual K ↥U :=
+fun {L B : ℕ} (K : Type u_4) [Field K] (U : Submodule K (Thresholds.Clean.Poly K L B))
+    (x : Thresholds.Clean.Point K L B) =>
+  LinearMap.proj x ∘ₗ (Thresholds.Clean.polyEval K L B).toLinearMap ∘ₗ U.subtype
+def Thresholds.Clean.prob.{u_1} : {Ω : Type u_1} → Set Ω → ℝ :=
+fun {Ω : Type u_1} (s : Set Ω) => ↑s.ncard / ↑(Nat.card Ω)
+Thresholds.Bezout.affine_bezout.{u_1, u_2, u_3} {K : Type u_1} {σ : Type u_2} {ι : Type u_3} [Field K] [Fintype σ]
+  [IsAlgClosed K] (F : Finset ι) (f : ι → MvPolynomial σ K) (d : ι → ℕ) (hd : ∀ i ∈ F, 1 ≤ d i)
+  (hf : ∀ i ∈ F, (f i).totalDegree ≤ d i) : (Ideal.span (f '' ↑F)).minimalPrimes.ncard ≤ ∏ i ∈ F, d i
+Thresholds.Bezout.bezout_points.{u_1, u_2, u_3} {K : Type u_1} {σ : Type u_2} {ι : Type u_3} [Field K] [Fintype σ]
+  [IsAlgClosed K] [Fintype ι] (f : ι → MvPolynomial σ K) (d : ι → ℕ) (hd : ∀ (i : ι), 1 ≤ d i)
+  (hf : ∀ (i : ι), (f i).totalDegree ≤ d i) (hfin : (MvPolynomial.zeroLocus K (Ideal.span (Set.range f))).Finite) :
+  (MvPolynomial.zeroLocus K (Ideal.span (Set.range f))).ncard ≤ ∏ i : ι, d i
+Apex.restrict_surjective {K H : Type} [Field K] [Fintype K] [AddCommGroup H] [Module K H] [Fintype H]
+  (v : Fin 9 → Module.Dual K H) (hv : LinearIndependent K v) (hq : 6 ≤ Fintype.card K) :
+  Function.Surjective ⇑(restrictRows v)
+Apex.uniform_image {K V W : Type} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] [Finite V]
+  (A : V →ₗ[K] W) (hs : Function.Surjective ⇑A) (S : Set W) : Thresholds.Clean.prob (⇑A ⁻¹' S) = Thresholds.Clean.prob S
+Apex.centered_failure (K : Type) [Field K] [Fintype K] (b : Thresholds.Clean.Point K 3 0) :
+  Thresholds.Clean.prob
+      {f : Fin 3 → ↥(Thresholds.Clean.polyT K 3 0 15) |
+        3375 <
+          {x : Thresholds.Clean.Point K 3 0 |
+              ∀ (i : Fin 3),
+                (Thresholds.Colour.evaluation K (Thresholds.Clean.polyT K 3 0 15) x) (f i) =
+                  (Thresholds.Colour.evaluation K (Thresholds.Clean.polyT K 3 0 15) b) (f i)}.ncard} ≤
+    10125 / ↑(Fintype.card K) ^ 15
+Apex.good_colouring {n : ℕ} (K : Type) [Field K] [Fintype K] (hn : 3376 ≤ n) (hq : 27 * n ≤ Fintype.card K ^ 3) :
+  ∃ (χ : Colouring n K), n ^ 5 ≤ 200 * Finset.card (clean χ)
+Apex.field_lower {n t q h : ℕ} (hp : Nat.Prime q) (hn : 3376 ≤ n) (hq : 27 * n ≤ q ^ 3) (hh : h ≤ q)
+  (ht : 3375 * h ^ 3 < t) : h * n ^ 5 ≤ 200 * q * extremal n t

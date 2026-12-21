@@ -1,0 +1,668 @@
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=27mm,right=27mm,top=24mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A counterexample to Lee's conjecture on apex hypergraphs},
+ pdfauthor={Bernardo Quintero},
+ pdfsubject={Zarankiewicz problems, Sidorenko exponents and supersaturation},
+ pdfkeywords={extremal hypergraph theory, loose triangle, Sidorenko, Lean}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\homc}{\operatorname{hom}}
+\newcommand{\inj}{\operatorname{inj}}
+\newcommand{\fall}[2]{[#1]_{#2}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\title{\bfseries A counterexample to Lee's conjecture\\on apex hypergraphs}
+\author{Bernardo Quintero\\[-1pt]\small\href{mailto:bernardo.quintero@gmail.com}{bernardo.quintero@gmail.com}}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.3em}
+\begin{abstract}
+Does the Sidorenko exponent of a hypergraph predict the extremal
+number after adjoining many apices? We give a counterexample with
+a fixed gap in the exponent. For the $4$-uniform loose triangle $F$,
+adjoin each of $t$ new vertices separately to its three edges.
+The resulting $5$-graph has extremal number
+$\Theta(t^{1/3}n^{14/3})$ uniformly for $3376\le t\le n$.
+For fixed large $t$ the predicted exponent is $33/7$.
+The key step is to count common apices with weights that cancel
+when we exchange two vertices of a host edge. The same argument
+gives the Sidorenko inequality for two or more apices and a lower
+bound on labelled copies. We formalize the main results in Lean.
+\end{abstract}
+
+\section{The predicted exponent}
+
+How many edges can a hypergraph have if no $t$ vertices have a given
+hypergraph $J$ in their common link? Hyunwoo Lee proposed that the
+answer, for large fixed $t$, is governed by the least possible density
+of homomorphisms from $J$ into a host of given edge density. We show
+that for a loose triangle the three edges interact more strongly in
+a common link than this prediction allows.
+
+For an $r$-uniform hypergraph (an $r$-graph) $J$, let $J(t)$ have $t$ additional vertices $a_1,\ldots,a_t$
+and edges $e\cup\{a_i\}$ for $e\in E(J)$ and $1\le i\le t$.
+All hypergraphs are finite and simple. We write $\ex(n,H)$ for the maximum
+number of edges in a hypergraph on $n$ vertices of the same uniformity
+as $H$ containing no injective copy of $H$. The host need not be
+partite, and any of its vertices may play the role of an apex.
+
+For $r$-graphs $J,G$ with $n=|V(G)|\ge1$, write
+\[
+ p(G)=\frac{r!\,|E(G)|}{n^r},\qquad
+ t_J(G)=\frac{\homc(J,G)}{n^{|V(J)|}}.
+\]
+A homomorphism sends each edge onto an edge. For an $r$-partite $J$ with
+at least one edge, its Sidorenko exponent in Lee's convention is
+\[
+ s(J)=\sup_{0<p(G)<1}\frac{\log t_J(G)}{\log p(G)} .
+\]
+In particular, $J$ is Sidorenko if $t_J(G)\ge p(G)^{|E(J)|}$ for every $G$.
+
+Lee~\cite[Theorem~1.8]{Lee} proved the upper bound
+$\ex(n,J(t))=O_{J,t}(n^{r+1-1/s(J)})$ for an $r$-partite base $J$.
+His Conjecture~6.4 \cite[p.~20]{Lee} asks for a positive integer $C_J$
+such that for all $t>C_J$,
+\[
+               \ex(n,J(t))=\Omega_J\big(n^{\,r+1-1/s(J)}\big).
+\]
+Lee states the conjecture for a base of uniformity one less than
+the host, without a partiteness restriction. We use only the
+partite case. Chen, Liu, Yang and Ye~\cite[Conjecture~1.2, p.~2]{CLYY}
+ask whether, for every $r$-partite $r$-graph $J$ and all $t\ge C(J)$,
+\begin{equation}\label{eq:prediction}
+             \ex(n,J(t))=\Theta_{J,t}\big(n^{\,r+1-1/s(J)}\big).
+\end{equation}
+The lower constant here may depend on $t$.
+Their Theorem~1.3 gives the lower bound with $|E(J)|$ in place of
+$s(J)$ and hence settles \eqref{eq:prediction} for Sidorenko bases.
+
+Let $F$ have three centres $x,y,z$ and three disjoint pairs $P,Q,R$
+of additional vertices. Its edges are
+\[
+     \{x,y\}\cup P,\qquad \{x,z\}\cup Q,\qquad \{y,z\}\cup R.
+\]
+This is the $4$-uniform loose triangle. It is $4$-partite, since one can
+give the centres distinct colours and use the two missing colours on
+each private pair.
+
+\begin{theorem}\label{thm:main}
+For $n,t\ge1$ we have
+\begin{equation}\label{eq:upper}
+  120\,\ex(n,F(t))\le (t-1)^{1/3}n^{14/3}+84n^4.
+\end{equation}
+For $3376\le t\le n$,
+\begin{equation}\label{eq:lower}
+  \ex(n,F(t))\ge \frac{t^{1/3}n^{14/3}}{48000}.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}\label{cor:counter}
+The $4$-uniform loose triangle $F$ is a counterexample to
+Conjecture~6.4 of Lee and to Conjecture~1.2 of Chen, Liu, Yang and Ye.
+For every fixed integer $t\ge1$,
+\[
+            \lim_{n\to\infty}
+            \frac{\ex(n,F(t))}{n^{5-1/s(F)}}=0.
+\]
+\end{corollary}
+\begin{proof}
+Nie and Spiro~\cite[Corollary~1.10]{NS} proved that $s(F)=7/2$.
+Their convention records the excess over the number of edges,
+here $1/2$. Thus the predicted exponent exceeds the upper exponent by
+\[
+              \left(5-\frac{2}{7}\right)-\frac{14}{3}
+                   =\frac{33}{7}-\frac{14}{3}=\frac{1}{21}.
+\]
+By \eqref{eq:upper}, the ratio is $O_t(n^{-1/21})$. This rules out
+a positive lower constant even if chosen separately for each $t$.
+\end{proof}
+
+Only the upper bound is needed for the counterexample.
+One can even see $s(F)>3$ from a single host. On one four-edge
+there are $4\cdot3\cdot2\cdot2^3=192$ homomorphisms, since the three
+centres must have distinct images. Hence
+$t_F=192/4^9=(8/9)(24/4^4)^3$.
+
+For comparison, Frankl and F\"uredi~\cite[Theorem~3.3]{FF} proved that
+$\ex(n,F)=\binom{n-1}{3}$ for all sufficiently large $n$. They call $F$
+a special triangle. Substitution into Geneson's bound for
+$K_{F,t}=F(t)$~\cite[Theorem~2.6]{Geneson} gives
+$O_t(n^{5-1/t})$ for each fixed $t\ge2$. This gives a stronger upper
+bound for $t=2$ and the same power for $t=3$. For larger fixed $t$,
+\eqref{eq:upper} saves a positive power of $n$ over that estimate.
+
+The exponent of \eqref{eq:lower} for large fixed $t$ already follows
+from \cite[Theorem~1.3]{CLYY}. For this base their displayed sufficient
+condition is $t>3^{15}45^{1+\log 6}\,6!\approx 4.26\cdot10^{14}$
+(with natural logarithms). Our construction gives the uniform factor
+$t^{1/3}$ starting at $3376$. We do not know the least sufficient $t$.
+
+\paragraph{The three-uniform triangle.}
+A qualitative failure of \eqref{eq:prediction} can also be deduced from
+earlier work for a different base, the three-uniform loose triangle $L$
+of \cite[\S9]{CLYY}. This triangle has one private vertex per edge
+and $s(L)=4$ by \cite[Corollary~1.10]{NS}.
+By the triforce theorem of Fox, Sah, Sawhney, Stoner and Zhao
+\cite[Theorem~1.4]{FSSSZ}, its homomorphism density at edge density $u$
+is at least $g(u)$ with $g(u)/u^4\to\infty$ as $u\downarrow0$.
+Here $g$ is the minimum over hosts of density at least $u$.
+
+Indeed, take an $L(t)$-free $4$-graph on $n$ vertices, with $t$ fixed.
+The densities $u_a$ of its vertex links, each on all $n$ vertices,
+average to the host density. Summing over links gives
+\[
+ n^6\sum_a g(u_a)\le\sum_a\homc(L,\operatorname{link}(a))
+                  \le(t-1)n^6+\binom62 n^6.
+\]
+An injective base admits at most $t-1$ apices. The second term counts maps with at least
+one collision by choosing a colliding pair and allowing any apex. For every $K>0$
+choose $\delta>0$ so that $g(u)\ge Ku^4$ for $0\le u\le\delta$.
+Only $O_{K,t}(1)$ links have density above $\delta$, since
+$g(\delta)>0$. Applying H\"older's inequality to the remaining links shows
+that the host density is at most
+\[
+             \left(\frac{t+14}{Kn}\right)^{1/4}+O_{K,t}(1/n).
+\]
+First let $n$ tend to infinity with $K$ fixed, then let $K$ grow.
+It follows that $\ex(n,L(t))=o(n^{15/4})$. The precise power for this base is still
+open. For $F$, Theorem~\ref{thm:main} gives a fixed power saving
+and matching bounds.
+
+\subsection{The common apex count}
+
+Fix an $n$-vertex $5$-graph $G$ and put $p=120|E(G)|/n^5$.
+For a map $f:V(F)\to V(G)$, let $d_0(f)$ be the number of vertices $a$
+such that $f(e)\cup\{a\}\in E(G)$ for all three edges $e$ of $F$. All
+such $a$ lie outside the image of $f$. Set $d_1(f)=d_0(f)$ if $f$ is
+injective and $d_1(f)=0$ otherwise. Write $u_+=\max(u,0)$ and
+\[
+            s_j=n(p-84j/n)_+^3\qquad(j=0,1).
+\]
+
+\begin{theorem}\label{thm:moment}
+For each $j\in\{0,1\}$ and each real $\beta\ge3/2$,
+\begin{equation}\label{eq:moment}
+              \sum_{f:V(F)\to V(G)} d_j(f)^\beta
+                    \ \ge\ n^9s_j^\beta .
+\end{equation}
+\end{theorem}
+
+If $G$ avoids $F(t)$, each $d_1(f)$ is at most $t-1$. Taking
+$\beta=3/2$ gives $s_1\le t-1$, proving \eqref{eq:upper}.
+For counting, let $\inj$ denote the number of labelled embeddings and set
+$\fall{u}{t}=\prod_{i=0}^{t-1}(u-i)_+$.
+
+\begin{corollary}\label{cor:count}
+For all $t\ge2$,
+\[
+   \homc(F(t),G)\ge n^{9+t}p^{3t},\qquad
+   \inj(F(t),G)\ge n^9\fall{s_1}{t}.
+\]
+Thus $F(t)$ is Sidorenko even though its base has positive gap.
+\end{corollary}
+\begin{proof}
+The homomorphism count is $\sum_f d_0(f)^t$, so the first conclusion
+is immediate. For the second, take $D=d_1(f)$ with $f$ uniform among
+all $n^9$ maps and write $s=s_1$. Then
+$\EE D^2\ge s^2$ and $\EE D^2\ge s\EE D$ by Cauchy--Schwarz.
+For $s\le1$ the claim is trivial. For $s>1$ we have
+\[
+  \EE\fall{D}{2}=\EE D^2-\EE D
+        \ge (1-1/s)\EE D^2\ge s(s-1).
+\]
+For $k\ge2$, monotonicity of $\fall{D-1}{k-1}$ in $D$ gives
+\[
+   (D-s)\fall{D}{k}\ge (D^2-sD)\fall{\lfloor s\rfloor-1}{k-1}.
+\]
+Indeed $\fall{D}{k}=D\fall{D-1}{k-1}$ and the sign changes at $s$.
+Taking expectations shows that
+$\EE\fall{D}{k+1}\ge(s-k)_+\EE\fall{D}{k}$, using nonnegativity when
+$s<k$. Induction finishes the proof since the $t$ distinct apices
+for any fixed injective base can be chosen in $\fall{D}{t}$ ways.
+\end{proof}
+
+
+\paragraph{Plan of the paper.}
+Section~\ref{sec:exchange} proves the moment inequality by comparing
+two orders of the same edge. Section~\ref{sec:construction} constructs
+a dense host by colouring five-sets and deleting the edges that admit
+too many common apices. Section~\ref{sec:base} gives a self-contained
+proof of the known value $s(F)=7/2$.
+
+\section{A weighted count and the exchange of two vertices}
+\label{sec:exchange}
+
+The difficulty is to choose a triangle of centre pairs in a common link.
+We start from one ordered host edge, which supplies all three pairs. Its
+first four entries need not occur in a typical copy. We compensate for
+this bias by pairing the edge with the order that exchanges the first and
+last vertices. The two correction factors are reciprocal.
+
+Let $\mathcal E$ consist of the $M=120|E(G)|$ ordered edges of $G$.
+In sums over $\mathcal E$ we write an edge as $(a,x,y,z,w)$.
+Let $L(x,y,z,w)$ count the choices of $a$, let $D(a,x,y)$ count
+the ordered pairs $(z,w)$ and put
+\[
+  B(x,y)=\sum_a D(a,x,y)=\sum_{z,w} L(x,y,z,w).
+\]
+Each of $L,D,B$ is symmetric.
+For an ordered pair $P=(v,v')$ define
+\[
+       u(x,y;P)=\left(\frac{L(x,y,v,v')}{B(x,y)}\right)^{1/3}.
+\]
+A ratio with zero denominator is set to zero throughout this section.
+Thus $\sum_P u(x,y;P)^3\le1$.
+
+\subsection{From the fractional moment to three pair sums}
+
+Fix $j\in\{0,1\}$. Identify a base map $f$ with $(x,y,z,P,Q,R)$ by fixing
+an order on each private pair. Give it weight
+\[
+      U(f)=u(x,y;P)u(x,z;Q)u(y,z;R),\qquad W=\sum_f U(f)d_j(f).
+\]
+Summing over the three pairs separately gives $\sum_f U(f)^3\le n^3$.
+Hölder's inequality yields
+\begin{equation}\label{eq:holder}
+                  W^3\le n^3\left(\sum_f d_j(f)^{3/2}\right)^2 .
+\end{equation}
+We claim that
+\begin{equation}\label{eq:weight}
+                 X^3\le n^7 W,\qquad X=(M-84jn^4)_+.
+\end{equation}
+Together these inequalities give $\sum_f d_j(f)^{3/2}\ge
+X^{9/2}/n^{12}=n^9s_j^{3/2}$. Monotonicity of power means then proves
+Theorem~\ref{thm:moment}. We may assume $X>0$.
+
+Write $S(a,x,y,z)$ for the sum of $U(f)$ over $P,Q,R$ for which $a$
+is an apex counted by $d_j(f)$. In particular $W=\sum_{a,x,y,z}S(a,x,y,z)$.
+For $k\ge0$ define
+\[
+ C_k(a,x,y)=
+   \min_{\substack{T\subseteq V(G)\\ |T|\le k}}
+        \ \sum_{\substack{P:\,(a,x,y,P)\in\mathcal E\\P\cap T=\varnothing}}
+                     u(x,y;P),
+\]
+where intersection with an ordered pair refers to its underlying set.
+Choose one minimizer $T_k(a,x,y)$ for each triple and $k$. Then
+\begin{equation}\label{eq:extend}
+        S(a,x,y,z)\ge C_j(a,x,y)C_{3j}(a,x,z)C_{5j}(a,y,z).
+\end{equation}
+For $j=0$ the three choices are independent. For $j=1$, choose $P$ avoiding
+$z$, then $Q$ avoiding $y$ and $P$, and finally $R$ avoiding $x,P,Q$.
+An edge already avoids repetitions within itself. The three edge conditions
+also force $a,x,y,z$ to be distinct. Each inner sum is at least its
+minimum, proving \eqref{eq:extend}.
+
+\subsection{Two estimates for a single ordered edge}
+
+Each ordered edge $e=(a,x,y,z,w)\in\mathcal E$ gives three rows
+of the form $(a,b,c;P;k)$, namely
+\[
+  (a,x,y;(z,w);j),\qquad
+  (a,x,z;(y,w);3j),\qquad
+  (a,y,z;(x,w);5j).
+\]
+For a row put $D_i=D(a,b,c)$, $B_i=B(b,c)$, $u_i=u(b,c;P)$,
+$C_i=C_k(a,b,c)$ and define
+\[
+  A_i=\frac{B_i/n+2X/n^3}{3D_i},\qquad
+  J_i=\begin{cases}
+   D_i u_i/C_i &\text{if }P\cap T_k(a,b,c)=\varnothing,\\
+   0&\text{otherwise}.
+  \end{cases}
+\]
+Call the second case a miss and let $b(e)$ count the misses in the three
+rows of $e$. For each row position $i$, summing over
+ordered edges gives
+\begin{equation}\label{eq:budgets}
+  \sum_{\mathcal E} A_i\le (M+2X)/3,\qquad
+  \sum_{\mathcal E} J_i\le M,\qquad
+  \#\{\text{misses in row }i\}\le 2kn^4 .
+\end{equation}
+Indeed, for fixed $(a,b,c)$ with $D_i>0$ the first sum over completions
+is $(B_i/n+2X/n^3)/3$, and the second is at most $D_i$ by the choice
+of the minimizer. There are at most $2kn$ completions hitting it.
+Now sum over at most $n^3$ triples and use $\sum_{b,c}B(b,c)=M$.
+Every row position is a permutation of the five entries.
+
+Set $L_0=L(a,x,y,z)$ and $L_1=L(x,y,z,w)$. Both are positive and
+$u_i^3=L_1/B_i$ in \emph{each} row. The arithmetic--geometric mean
+inequality therefore gives
+\[
+        (D_i u_i A_i)^3
+       =\frac{L_1}{B_i}\left(\frac{B_i/n+2X/n^3}{3}\right)^3
+       \ \ge\ L_1\frac{X^2}{n^7}.
+\]
+For $b(e)=0$ we have $C_iJ_i=D_i u_i$ in each row, since its complementary
+pair has positive weight and avoids the minimizer. By \eqref{eq:extend},
+\begin{equation}\label{eq:product}
+   \frac{n^7 S(a,x,y,z)}{X^2L_0}
+         \prod_{i=1}^3 A_i J_i \ \ge\ \frac{L_1}{L_0}
+                      \qquad\bigl(b(e)=0\bigr).
+\end{equation}
+
+The normalization is easiest to see for $j=0$ in the idealized case
+where every completion count has its random value. Substituting
+$L=pn$, $D=pn^2$ and $B=pn^3$ gives $u=n^{-2/3}$, $C_i=pn^{4/3}$
+and $S=p^3n^4$ for a fixed quadruple. All seven factors on the left
+are then one. In an arbitrary host we control their sums instead.
+The ratio on the right has a useful symmetry. Exchanging the two
+outer vertices replaces it by its reciprocal.
+
+
+\subsection{The cancellation}
+
+Let $H(e)$ be the sum of the seven factors on the left
+of \eqref{eq:product}, whether or not there is a miss.
+For $e'=(w,x,y,z,a)$ the right side of \eqref{eq:product} becomes
+$L_0/L_1$. When neither order has a miss, the product of all fourteen
+factors is at least one. Their sum is at least fourteen. In all cases,
+\[
+         H(e)+H(e')\ge14(1-b(e)-b(e')).
+\]
+In summing the first factor of \eqref{eq:product} over $\mathcal E$,
+the $L_0$ choices of $w$ cancel the denominator wherever $L_0>0$.
+This part contributes at most $n^7W/X^2$. Since
+$\sum_{\mathcal E} b(e)\le 2(j+3j+5j)n^4=18jn^4$,
+summing and dividing by two gives
+\[
+   7M\le \sum_{\mathcal E} H(e)+14\sum_{\mathcal E} b(e)
+   \le \frac{n^7 W}{X^2}+4M+2X+252jn^4 .
+\]
+By $3M-252jn^4=3X$ we obtain \eqref{eq:weight}, as claimed.
+
+\section{A construction with a uniform bound in the number of apices}
+\label{sec:construction}
+
+We prove \eqref{eq:lower} by a symmetric polynomial colouring.
+In the random algebraic approach of Bukh~\cite{Bukh} and
+Chen, Liu, Yang and Ye~\cite{CLYY}, one controls the common solutions
+of polynomial equations for each base. Here we fix one candidate apex
+before exposing any equations. This permits a bound on the expected
+number of edges we delete while retaining several colours together.
+
+Assume $3376\le t\le n$. By Bertrand's postulate applied to
+$\lceil 3 n^{1/3}\rceil$, choose a prime $q$ with
+\[
+                         3n^{1/3}\le q\le8n^{1/3}.
+\]
+Identify the $n$ vertices with any $n$ distinct points of $\FF_q^3$.
+Let $\mathcal H$ be the vector space of polynomials in three variables
+of total degree at most $15$ over $\FF_q$. For each $g\in\mathcal H$
+choose an independent uniform $c_g\in\FF_q$. Colour every five-set $e$ by
+\[
+                \chi(e)=\sum_{g\in\mathcal H} c_g\prod_{v\in e}g(v).
+\]
+The formula is symmetric in the vertices, as required for an ordinary host.
+
+\begin{lemma}\label{lem:surj}
+For any injection of the nine base vertices, let $e_1,e_2,e_3$ be the
+three image four-sets. Then the polynomials
+\[
+      P_i=\sum_{g\in\mathcal H} c_g\left(\prod_{v\in e_i}g(v)\right)g
+                      \qquad(1\le i\le3)
+\]
+are independent and uniform in $\mathcal H$.
+\end{lemma}
+\begin{proof}
+It suffices to show that the linear map from the coefficients to the
+triple is onto. Any prescribed values on the nine points can be
+interpolated in degree at most eight. For each point, multiply eight
+affine linear functions, each zero at one of the others and nonzero at
+the given point, and normalize.
+
+Fix $i$ and a target $g\in\mathcal H$. Choose $\lambda\in\FF_q$ different
+from zero and from all four values of $g$ on $e_i$. Interpolate $u$ with
+value $\lambda$ on $e_i$. On the two private vertices of each other
+edge prescribe respectively $0$ and the value of $g$ there. The remaining
+values are arbitrary. Each of $u$ and $g-u$ is nonzero everywhere on $e_i$
+and has a zero on each other edge. The column indexed by either polynomial is supported on coordinate
+$i$ and its entry there is a nonzero scalar times that polynomial.
+The image therefore contains both coordinate vectors and their sum,
+with entry $g$. This also works if $u=g-u$, since the image is a
+linear subspace. This proves surjectivity.
+\end{proof}
+
+
+\subsection{Marking an apex and deleting edges}
+
+Fix an injection of the base and a vertex $a$ outside its image. We call
+this pair a bad mark if more than $15^3=3375$ vertices $y$ outside
+the image have the same three colours as $a$, in the same order.
+We count $a$ among the possible $y$.
+
+\begin{lemma}\label{lem:mark}
+Fix an injective placement of $F$ in $\FF_q^3$ and an apex $a$ outside
+its image. If $P_1,P_2,P_3$ are independent uniform polynomials of total
+degree at most $15$ in three variables over $\FF_q$, then
+\[
+ \Pr\!\left(\big|\{y\in\FF_q^3:P_i(y)=P_i(a)
+                  \text{ for }i=1,2,3\}\big|>3375\right)
+ \le 10125/q^{15}.
+\]
+In particular the probability of a bad mark under the colouring above
+is at most $10125/q^{15}$.
+\end{lemma}
+\begin{proof}
+For a candidate $y$ outside the image the three colours are $P_i(y)$.
+Lemma~\ref{lem:surj} therefore reduces the assertion about marks to
+the displayed bound, which counts all points of $\FF_q^3$.
+Expose the three independent random equations
+\[
+                 P_i(Y)-P_i(a)=0 \qquad (1\le i\le 3)
+\]
+one at a time, starting with affine three-space over
+$\overline{\FF}_q$. After $i$ equations the sum of the degrees of
+the irreducible components is at most $15^i$, by affine B\'ezout
+\cite[Theorem~1.1]{LR}. This bound also holds for cuts that contain
+a component.
+
+Condition on the equations already exposed. On a positive-dimensional
+component $Z$ of their zero set some coordinate $Y_j$ is nonconstant.
+Then the fifteen functions $Y_j^k-a_j^k$, $1\le k\le 15$, are linearly
+independent on $Z$. Indeed, any nonzero polynomial relation in that
+coordinate would force its image to be a finite irreducible set, hence
+a point. Thus the map $P\mapsto(P-P(a))|_Z$ has rank at least fifteen
+over $\FF_q$, including when $Z$ is defined only over an extension.
+The next equation vanishes identically on this component with
+conditional probability at most $q^{-15}$.
+
+Unless this happens on some positive-dimensional component, the
+dimension drops at every step until it reaches zero. The final zero
+set then has at most $15^3$ geometric points. A union bound over
+three steps, each with at most $15^3$ components, proves the claim.
+\end{proof}
+
+There are at most $n^{10}$ marks. Since $q^3\ge27n$, the expected
+number of bad marks is at most
+\[
+          \frac{10125n^{10}}{q^{15}}\le\frac{n^5}{1000}.
+\]
+Choose a colouring with at most this many bad marks. For every bad mark
+discard the edge $e_1\cup\{a\}$. The remaining family $\mathcal C$ satisfies
+\[
+        |\mathcal C|\ge\binom n5-\frac{n^5}{1000}\ge\frac{n^5}{200},
+\]
+where $\binom n5\ge(n-4)^5/120\ge n^5/150$ for $n\ge3376$.
+
+Let $h$ be the largest integer such that $3375 h^3<t$. Then
+$1\le h\le q$ and $t^{1/3}\le15(h+1)\le30h$. Keep the $h$ most
+frequent colours in $\mathcal C$. For any injection of the base,
+there are at most $h^3$ ordered colour triples that can remain.
+Each has at most $3375$ surviving apices. Indeed, if the triple had
+more apices before deletion, its first edge was discarded for
+every such apex. Hence there is no copy of $F(t)$, while the number
+of retained edges is at least
+\[
+       \frac{h}{q}|\mathcal C|
+          \ge \frac{t^{1/3}}{30}\cdot\frac{n^5}{1600 n^{1/3}} .
+\]
+This proves \eqref{eq:lower}.
+
+
+\section{The exponent of the base}\label{sec:base}
+
+We include a proof of the special case $s(F)=7/2$ of
+Nie and Spiro~\cite{NS}. The two estimates below give a direct
+comparison between the exponent in Lee's conjecture and the exponent
+in Theorem~\ref{thm:main}.
+
+\subsection{A count in a link}
+
+Let $G$ be a $4$-graph on $n$ vertices, with $M=24|E(G)|>0$ ordered
+edges. Write $D_{xy}$ for the number of ordered completions $(z,w)$
+of $(x,y)$ and $d_{xyz}$ for the number of choices of $w$. Take
+$(x,y,z,w)$ uniformly from the ordered edges. Then
+\[
+    \EE \frac{1}{D_{xy}}\le\frac{n^2}{M},
+    \qquad \EE\log D_{xy}\ge\log(M/n^2),
+\]
+by counting active pairs and using Jensen's inequality. Conditional
+on $x,y$, we have
+\[
+ \EE[d_{xyz}d_{xyw}\mid x,y]
+  =\frac{\sum_{z,w:\,\{x,y,z,w\}\in E(G)}d_{xyz}d_{xyw}}{D_{xy}}
+  \le \frac{(\sum_z d_{xyz})^2}{D_{xy}}=D_{xy}.
+\]
+Consequently $2\EE\log d_{xyz}\le\EE\log D_{xy}$. The private pairs
+can be chosen independently for a homomorphism. Summing first over
+the centre images gives
+\begin{align*}
+ \homc(F,G)
+ &=\sum_{x,y,z} D_{xy}D_{xz}D_{yz}\\
+ &\ge M\,\EE\left[\frac{D_{xy}D_{xz}D_{yz}}{d_{xyz}}\right]\\
+ &\ge M\exp\big(3\EE\log D_{xy}-\EE\log d_{xyz}\big)
+ \ge M\left(\frac M{n^2}\right)^{5/2}.
+\end{align*}
+The first inequality omits triples with no completion. We obtain
+$t_F(G)\ge p(G)^{7/2}$, so $s(F)\le7/2$.
+
+\subsection{A family of sparse hosts}
+
+For the other direction we use a sphere construction of the type
+studied by Gowers and Janzer~\cite{GJ}. Fix $k\ge3$, set $m=4^k$ and
+put $[m]_0=\{0,\ldots,m-1\}$. The vertices are
+$\{0,1,2,3\}\times[4m]_0^k$. Take a most frequent squared norm $r$ on
+$[m]_0^k$ and use all edges
+\[
+         \{(i,x+id):0\le i\le3\},\qquad
+         x,d\in[m]_0^k,\quad \|d\|^2=r .
+\]
+There are at most $k(m-1)^2+1\le m^3$ choices of the norm.
+Any two vertices of an edge determine $d$ and $x$, so the number
+of edges $e$ lies between $m^{2k-3}$ and $m^{2k}$.
+
+The images of the centres of a homomorphism lie in three distinct
+parts $i<j<\ell$, since each pair occurs in one edge. If the slopes
+of their three pairs are $d_{ij},d_{j\ell},d_{i\ell}$, then
+\[
+            d_{i\ell}=\frac{j-i}{\ell-i}d_{ij}
+                       +\frac{\ell-j}{\ell-i}d_{j\ell}.
+\]
+All three have squared norm $r$, so strict convexity forces all
+three slopes to agree. The same holds for the intercepts. The whole
+image is therefore contained in a single edge, giving at most $4^9e$
+homomorphisms. With $n=4(4m)^k$ and logarithms to base four this gives
+\[
+   \log_4 p(G)\ge-2k^2-7k-4,\qquad
+   \log_4 t_F(G)\le-7k^2-9k .
+\]
+The ratio $\log t_F(G)/\log p(G)$ is at least
+$(7k^2+9k)/(2k^2+7k+4)$, which tends to $7/2$.
+This completes the comparison.
+
+
+\section*{Formal verification}
+
+The \href{https://github.com/king-tero/lee-apex-counterexample}{companion repository}
+contains the Lean 4.34.1 sources, the pinned Mathlib dependencies,
+the printed statements and the proof export. The formalization defines
+the extremal number as a maximum over all finite hosts and the
+Sidorenko exponent as a supremum of density ratios. The main
+declarations are in the namespace \texttt{Apex}.
+
+\begin{center}
+\begin{tabular}{ll}
+\texttt{finite\_bound}, \texttt{lower} & Theorem~\ref{thm:main}\\
+\texttt{vanishing}, \texttt{counterexample} & Corollary~\ref{cor:counter}\\
+\texttt{fractional} & Theorem~\ref{thm:moment}\\
+\texttt{sidorenko\_cone}, \texttt{supersaturation} & Corollary~\ref{cor:count}\\
+\texttt{restrict\_surjective}, \texttt{uniform\_image} & Lemma~\ref{lem:surj}\\
+\texttt{centered\_failure} & Lemma~\ref{lem:mark}\\
+\texttt{sidorenko\_exact} & Section~\ref{sec:base}
+\end{tabular}
+\end{center}
+
+For Section~\ref{sec:construction} the formalization adapts the affine
+degree argument of~\cite{Quintero}. It proves the bounds on components
+and finite zero sets from Mathlib in \texttt{Thresholds.Bezout},
+without assuming the theorem of Lachaud and Rolland~\cite{LR}.
+The comparison with the three-uniform triforce in Section~1 is
+a separate deduction from~\cite{FSSSZ} and lies outside the formalization.
+
+\paragraph{Disclosure.}
+The author used AI in the research, Lean formalization, verification and writing of this work.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Bukh} B.~Bukh,
+\doi{10.1112/blms/bdv062}{Random algebraic construction of extremal graphs},
+\emph{Bull. Lond. Math. Soc.} \textbf{47} (2015), 939--945.
+
+\bibitem{CLYY} Q.~Chen, H.~Liu, Y.~Yang and K.~Ye,
+\doi{10.48550/arXiv.2510.07997}{Random algebraic constructions for extremal and Ramsey problems},
+\arx{2510.07997v3} (2026).
+
+\bibitem{FSSSZ} J.~Fox, A.~Sah, M.~Sawhney, D.~Stoner and Y.~Zhao,
+\doi{10.1017/S0305004119000173}{Triforce and corners},
+\emph{Math. Proc. Cambridge Philos. Soc.} \textbf{169} (2020), 209--223.
+\arx{1903.04863}.
+
+\bibitem{FF} P.~Frankl and Z.~F\"uredi,
+\doi{10.1016/0097-3165(87)90016-1}{Exact solution of some Tur\'an-type problems},
+\emph{J. Combin. Theory Ser. A} \textbf{45} (1987), 226--262.
+
+\bibitem{Geneson} J.~Geneson,
+\doi{10.5281/zenodo.10816844}{A generalization of the K\H{o}v\'ari--S\'os--Tur\'an theorem},
+\emph{Integers} \textbf{21} (2021), A54.
+
+\bibitem{GJ} W.~T.~Gowers and B.~Janzer,
+\doi{10.1017/S0963548320000589}{Generalizations of the Ruzsa--Szemer\'edi and rainbow Tur\'an problems for cliques},
+\emph{Combin. Probab. Comput.} \textbf{30} (2021), 591--608.
+
+\bibitem{LR} G.~Lachaud and R.~Rolland,
+\doi{10.1016/j.jpaa.2015.05.008}{On the number of points of algebraic sets over finite fields},
+\emph{J. Pure Appl. Algebra} \textbf{219} (2015), 5117--5136.
+\arx{1405.3027}.
+
+\bibitem{Lee} H.~Lee,
+\doi{10.48550/arXiv.2509.08680}{On Sidorenko exponents of hypergraphs},
+\arx{2509.08680v2} (2025).
+
+\bibitem{NS} J.~Nie and S.~Spiro,
+\doi{10.5070/C65465676}{Sidorenko hypergraphs and random Tur\'an numbers},
+\emph{Combinatorial Theory} \textbf{5}(4) (2026).
+\arx{2309.12873v2}.
+
+\bibitem{Quintero} B.~Quintero,
+\doi{10.5281/zenodo.25502630}{Smaller exponential thresholds for Zarankiewicz,
+Tur\'an and multicolour Ramsey numbers},
+\href{https://certxiv.org/abs/certxiv:2612.00154}{certxiv:2612.00154} (2026).
+
+\end{thebibliography}
+\end{document}
